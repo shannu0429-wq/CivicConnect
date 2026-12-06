@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}404 Not Found – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 600px; margin: 3rem auto; padding: 3rem 2rem;">
+  <h1 style="font-size: 3.5rem; color: var(--primary-color); font-weight: 800; line-height: 1; margin-bottom: 0.5rem;">404</h1>
+  <h2 class="empty-state-title" style="font-size: 1.4rem;">Page Not Found</h2>
+  <p style="margin-bottom: 1.5rem; color: var(--text-muted);">
+    The page or complaint record you are looking for does not exist, has been removed, or has an invalid tracking reference.
+  </p>
+  <div style="display: flex; gap: 0.75rem; justify-content: center;">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Home</a>
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('dashboard') if session.get('user_role') == 'citizen' else url_for('admin_dashboard') }}" class="btn btn-outline">Go to Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

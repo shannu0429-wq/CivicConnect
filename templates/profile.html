@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">User Profile</h1>
+    <p class="page-subtitle">Manage your account information and security credentials</p>
+  </div>
+  <div>
+    {% if session.get('user_role') == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="details-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Personal Information</h2>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_info">
+
+        <div class="form-group">
+          <label for="name" class="form-label">Full Name <span class="required">*</span></label>
+          <input type="text" id="name" name="name" class="form-control" value="{{ user.name }}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" class="form-control" value="{{ user.email }}" disabled style="background-color: var(--bg-tertiary); cursor: not-allowed;">
+          <span class="form-text">Email address is your unique system identifier and cannot be altered.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="phone" class="form-label">Phone Number <span class="required">*</span></label>
+          <input type="tel" id="phone" name="phone" class="form-control" value="{{ user.phone }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role Designation</label>
+          <span class="badge {% if user.role == 'admin' %}badge-verified{% else %}badge-submitted{% endif %}" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">
+            {{ user.role|capitalize }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Member Since</label>
+          <span style="font-size: 0.9rem; color: var(--text-muted);">{{ user.created_at.strftime('%d-%b-%Y') if user.created_at else 'N/A' }}</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Change Password</h2>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="change_password">
+
+        <div class="form-group">
+          <label for="current_password" class="form-label">Current Password <span class="required">*</span></label>
+          <input type="password" id="current_password" name="current_password" class="form-control" required placeholder="Enter current password">
+        </div>
+
+        <div class="form-group">
+          <label for="new_password" class="form-label">New Password <span class="required">*</span></label>
+          <input type="password" id="new_password" name="new_password" class="form-control" required placeholder="Minimum 6 characters" minlength="6">
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">Confirm New Password <span class="required">*</span></label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" required placeholder="Re-enter new password" minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-outline" style="border-color: var(--primary-color); color: var(--primary-color);">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

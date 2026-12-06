@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}500 Internal Server Error – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 600px; margin: 3rem auto; padding: 3rem 2rem;">
+  <h1 style="font-size: 3.5rem; color: var(--danger-color); font-weight: 800; line-height: 1; margin-bottom: 0.5rem;">500</h1>
+  <h2 class="empty-state-title" style="font-size: 1.4rem;">Internal Server Error</h2>
+  <p style="margin-bottom: 1.5rem; color: var(--text-muted);">
+    An unexpected error occurred while processing your request. Please ensure the database service is running and configured correctly.
+  </p>
+  <div style="display: flex; gap: 0.75rem; justify-content: center;">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

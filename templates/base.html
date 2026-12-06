@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CivicConnect – Public Problem Tracking System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="{{ url_for('index') }}" class="brand-wrapper">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CivicConnect Logo" class="brand-logo">
+        <div class="brand-text-container">
+          <span class="brand-title">CivicConnect</span>
+          <span class="brand-tagline">Your Voice. Your Community. Your Change.</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle-btn" aria-label="Toggle Navigation">&#9776;</button>
+
+      <nav>
+        <ul class="nav-menu">
+          {% if session.get('user_id') %}
+            {% if session.get('user_role') == 'citizen' %}
+              <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+              <li><a href="{{ url_for('submit_complaint') }}" class="nav-link nav-btn-green {% if request.endpoint == 'submit_complaint' %}active{% endif %}">Report Problem</a></li>
+              <li><a href="{{ url_for('my_complaints') }}" class="nav-link {% if request.endpoint == 'my_complaints' %}active{% endif %}">My Complaints</a></li>
+              <li><a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+              <li><a href="{{ url_for('logout') }}" class="nav-link">Logout</a></li>
+            {% elif session.get('user_role') == 'admin' %}
+              <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Dashboard <span class="nav-role-badge">Admin</span></a></li>
+              <li><a href="{{ url_for('manage_complaints') }}" class="nav-link {% if request.endpoint == 'manage_complaints' %}active{% endif %}">Complaints</a></li>
+              <li><a href="{{ url_for('admin_citizens') }}" class="nav-link {% if request.endpoint == 'admin_citizens' %}active{% endif %}">Citizens</a></li>
+              <li><a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+              <li><a href="{{ url_for('logout') }}" class="nav-link">Logout</a></li>
+            {% endif %}
+          {% else %}
+            <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+            <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
+            <li><a href="{{ url_for('login') }}" class="nav-link {% if request.endpoint == 'login' %}active{% endif %}">Citizen Login</a></li>
+            <li><a href="{{ url_for('register') }}" class="nav-link {% if request.endpoint == 'register' %}active{% endif %}">Register</a></li>
+            <li><a href="{{ url_for('admin_login') }}" class="nav-link {% if request.endpoint == 'admin_login' %}active{% endif %}">Admin Portal</a></li>
+            <li><a href="{{ url_for('submit_complaint') }}" class="nav-link nav-btn-green">Report Problem</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="flash-messages-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Close Alert">&times;</button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        <h4 class="footer-brand-title">CivicConnect</h4>
+        <p class="footer-brand-tagline">Your Voice. Your Community. Your Change.</p>
+        <p class="footer-desc">
+          A centralized public problem tracking system connecting citizens and local administrators to foster responsive governance, accountability, and community development.
+        </p>
+      </div>
+
+      <div>
+        <h5 class="footer-heading">Platform Navigation</h5>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('index') }}">Home Page</a></li>
+          <li><a href="{{ url_for('about') }}">About Project</a></li>
+          <li><a href="{{ url_for('register') }}">Citizen Registration</a></li>
+          <li><a href="{{ url_for('login') }}">Citizen Login</a></li>
+          <li><a href="{{ url_for('admin_login') }}">Administrator Portal</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5 class="footer-heading">Public Categories</h5>
+        <ul class="footer-links">
+          <li>Road Damage</li>
+          <li>Garbage Management</li>
+          <li>Drainage Problems</li>
+          <li>Streetlight Problems</li>
+          <li>Water Supply Issues</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ current_year }} CivicConnect – Community Service Project (CSP). All rights reserved.</span>
+      <span>Empowering communities through transparent problem resolution.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

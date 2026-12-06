@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint {{ complaint.complaint_id }} – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Complaint {{ complaint.complaint_id }}</h1>
+    <p class="page-subtitle">Submitted on {{ complaint.created_at.strftime('%d-%b-%Y at %I:%M %p') if complaint.created_at else 'N/A' }}</p>
+  </div>
+  <div>
+    {% if session.get('user_role') == 'admin' %}
+      <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline">&larr; Back to Complaints List</a>
+    {% else %}
+      <a href="{{ url_for('my_complaints') }}" class="btn btn-outline">&larr; Back to My Complaints</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="details-grid">
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">{{ complaint.title }}</h2>
+        <div>
+          {% if complaint.status == 'Submitted' %}
+            <span class="badge badge-submitted">Submitted</span>
+          {% elif complaint.status == 'Verified' %}
+            <span class="badge badge-verified">Verified</span>
+          {% elif complaint.status == 'In Progress' %}
+            <span class="badge badge-in-progress">In Progress</span>
+          {% elif complaint.status == 'Resolved' %}
+            <span class="badge badge-resolved">Resolved</span>
+          {% elif complaint.status == 'Rejected' %}
+            <span class="badge badge-rejected">Rejected</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="detail-row">
+          <div class="detail-label">Category:</div>
+          <div class="detail-value"><strong>{{ complaint.category }}</strong></div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Location:</div>
+          <div class="detail-value">{{ complaint.location }}</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Priority Level:</div>
+          <div class="detail-value">
+            {% if complaint.priority == 'Low' %}
+              <span class="badge badge-priority-low">Low</span>
+            {% elif complaint.priority == 'Medium' %}
+              <span class="badge badge-priority-medium">Medium</span>
+            {% elif complaint.priority == 'High' %}
+              <span class="badge badge-priority-high">High</span>
+            {% elif complaint.priority == 'Urgent' %}
+              <span class="badge badge-priority-urgent">Urgent</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Last Updated:</div>
+          <div class="detail-value">{{ complaint.updated_at.strftime('%d-%b-%Y at %I:%M %p') if complaint.updated_at else 'N/A' }}</div>
+        </div>
+
+        <div style="margin-top: 1.25rem;">
+          <h3 class="details-section-title">Problem Description</h3>
+          <p style="white-space: pre-line; color: var(--text-main); font-size: 0.95rem; line-height: 1.6;">{{ complaint.description }}</p>
+        </div>
+
+        {% if complaint.image %}
+          <div style="margin-top: 1.5rem;">
+            <h3 class="details-section-title">Submitted Photograph</h3>
+            <div class="complaint-image-box">
+              <a href="{{ url_for('static', filename='uploads/' + complaint.image) }}" target="_blank">
+                <img src="{{ url_for('static', filename='uploads/' + complaint.image) }}" alt="Problem Photograph">
+              </a>
+              <span class="form-text" style="display: block; margin-top: 0.4rem;">Click image to inspect in full resolution.</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Tracking Progress & Audit History</h2>
+      </div>
+      <div class="card-body">
+        {% if history %}
+          <div class="timeline">
+            {% for item in history %}
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-header">
+                    <span class="timeline-author">
+                      {{ item.updater_name }}
+                      {% if item.updater_role == 'admin' %}
+                        <span class="badge badge-verified" style="font-size: 0.7rem; margin-left: 0.3rem;">Administrator</span>
+                      {% else %}
+                        <span class="badge badge-submitted" style="font-size: 0.7rem; margin-left: 0.3rem;">Citizen</span>
+                      {% endif %}
+                    </span>
+                    <span class="timeline-time">{{ item.created_at.strftime('%d-%b-%Y %I:%M %p') if item.created_at else '' }}</span>
+                  </div>
+
+                  {% if item.old_status != 'None' and item.old_status != item.new_status %}
+                    <div class="timeline-status-transition">
+                      Status transitioned: <strong>{{ item.old_status }}</strong> &rarr; <strong>{{ item.new_status }}</strong>
+                    </div>
+                  {% elif item.old_status == 'None' %}
+                    <div class="timeline-status-transition">
+                      Initial Status: <strong>{{ item.new_status }}</strong>
+                    </div>
+                  {% endif %}
+
+                  <p class="timeline-body">{{ item.remarks }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No timeline history recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    {% if session.get('user_role') == 'admin' %}
+      <div class="card" style="border-top: 3px solid var(--primary-color);">
+        <div class="card-header">
+          <h2 class="card-title">Administrator Controls</h2>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('update_complaint_status', complaint_id=complaint.complaint_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+              <label for="status" class="form-label">Update Status <span class="required">*</span></label>
+              <select id="status" name="status" class="form-control" required>
+                {% for st in STATUSES %}
+                  <option value="{{ st }}" {% if complaint.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="priority" class="form-label">Assign Priority <span class="required">*</span></label>
+              <select id="priority" name="priority" class="form-control" required>
+                {% for pr in PRIORITIES %}
+                  <option value="{{ pr }}" {% if complaint.priority == pr %}selected{% endif %}>{{ pr }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="remarks" class="form-label">Administrative Remarks <span class="required">*</span></label>
+              <textarea id="remarks" name="remarks" class="form-control" rows="4" required placeholder="Detail verification findings, contractor assignments, or resolution specifics..."></textarea>
+              <span class="form-text">Remarks are publicly visible to the citizen on their tracking timeline.</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Save Status & Remarks</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Citizen Details</h2>
+      </div>
+      <div class="card-body">
+        <div class="detail-row">
+          <div class="detail-label">Name:</div>
+          <div class="detail-value">{{ complaint.citizen_name }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Email:</div>
+          <div class="detail-value">{{ complaint.citizen_email }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Phone:</div>
+          <div class="detail-value">{{ complaint.citizen_phone }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

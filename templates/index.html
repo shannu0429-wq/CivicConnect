@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}CivicConnect – Public Problem Tracking System{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="hero-container">
+    
+    <h1 class="hero-title">CivicConnect – Public Problem Tracking System</h1>
+    <p class="hero-tagline">Your Voice. Your Community. Your Change.</p>
+    <p class="hero-description">
+      An open, centralized platform designed to help citizens report civic issues in villages, towns, and local communities. Submit complaints with photographs, monitor real-time progress, and hold administrators accountable.
+    </p>
+    <div class="hero-cta-group">
+      {% if session.get('user_id') %}
+        {% if session.get('user_role') == 'citizen' %}
+          <a href="{{ url_for('submit_complaint') }}" class="btn btn-success">Report a Problem</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Go to Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Administrator Dashboard</a>
+          <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline">Manage Complaints</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-success">Report a Problem</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Citizen Registration</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Citizen Login</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Complaints Reported</span>
+    <span class="stat-value">{{ stats.total }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Problems Resolved</span>
+    <span class="stat-value text-green">{{ stats.resolved }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Currently In Progress</span>
+    <span class="stat-value text-amber">{{ stats.in_progress }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Registered Citizens</span>
+    <span class="stat-value text-blue">{{ stats.citizens }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">How CivicConnect Works</h2>
+  </div>
+  <div class="card-body">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">1</div>
+        <h3 class="feature-title">Spot & Document</h3>
+        <p class="feature-text">Identify a public problem in your locality such as potholes, garbage piles, or broken lights, and capture a photograph.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">2</div>
+        <h3 class="feature-title">Submit Complaint</h3>
+        <p class="feature-text">Select category, provide precise location details, write a concise description, upload the photograph, and receive a unique Tracking ID.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">3</div>
+        <h3 class="feature-title">Administrative Action</h3>
+        <p class="feature-text">Authorized local administrators review the complaint, verify its authenticity, assign urgency priority, and dispatch work orders.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">4</div>
+        <h3 class="feature-title">Resolution & Tracking</h3>
+        <p class="feature-text">Track your complaint through each phase from verification to resolution with official administrator remarks and full history logs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="categories-showcase">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Supported Public Problem Categories</h2>
+      <p class="page-subtitle">CivicConnect organizes community issues across eight key civic sectors.</p>
+    </div>
+  </div>
+
+  <div class="categories-grid">
+    {% for cat in CATEGORIES %}
+      <div class="category-pill">
+        <span class="category-dot"></span>
+        <span>{{ cat }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if recent_complaints %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Recent Public Submissions</h2>
+    {% if session.get('user_id') and session.get('user_role') == 'citizen' %}
+      <a href="{{ url_for('my_complaints') }}" class="btn btn-outline btn-sm">View My Complaints</a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Complaint ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Submitted On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent_complaints %}
+            <tr>
+              <td><strong>{{ c.complaint_id }}</strong></td>
+              <td>{{ c.title }}</td>
+              <td>{{ c.category }}</td>
+              <td>{{ c.location }}</td>
+              <td>
+                {% if c.status == 'Submitted' %}
+                  <span class="badge badge-submitted">Submitted</span>
+                {% elif c.status == 'Verified' %}
+                  <span class="badge badge-verified">Verified</span>
+                {% elif c.status == 'In Progress' %}
+                  <span class="badge badge-in-progress">In Progress</span>
+                {% elif c.status == 'Resolved' %}
+                  <span class="badge badge-resolved">Resolved</span>
+                {% elif c.status == 'Rejected' %}
+                  <span class="badge badge-rejected">Rejected</span>
+                {% endif %}
+              </td>
+              <td>{{ c.created_at.strftime('%d-%b-%Y') if c.created_at else 'N/A' }}</td>
+              <td>
+                {% if session.get('user_id') %}
+                  <a href="{{ url_for('complaint_details', complaint_id=c.complaint_id) }}" class="btn btn-outline btn-sm">View</a>
+                {% else %}
+                  <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login to View</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Citizen Login – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CivicConnect" class="auth-logo">
+      <h1 class="auth-title">Citizen Login</h1>
+      <p class="auth-subtitle">Access your personal dashboard and submitted complaints</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address <span class="required">*</span></label>
+        <input type="email" id="email" name="email" class="form-control" value="{{ email if email else '' }}" required placeholder="Enter your registered email">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password <span class="required">*</span></label>
+        <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your account password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </form>
+
+    <div class="auth-footer">
+      <p style="margin-bottom: 0.5rem;">New citizen? <a href="{{ url_for('register') }}">Create an account here</a></p>
+      <p style="font-size: 0.82rem; color: var(--text-light);">Authorized Official? <a href="{{ url_for('admin_login') }}">Administrator Portal</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Complaints – Administrator Console{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Manage Public Complaints</h1>
+    <p class="page-subtitle">Verify, prioritize, update progress, and record remarks on civic grievances</p>
+  </div>
+  <div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Dashboard</a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('manage_complaints') }}" class="filter-bar">
+  <div class="filter-item">
+    <label class="form-label" for="search">Search</label>
+    <input type="text" id="search" name="search" class="form-control" placeholder="ID, title, citizen, location..." value="{{ search }}">
+  </div>
+
+  <div class="filter-item">
+    <label class="form-label" for="status">Status</label>
+    <select id="status" name="status" class="form-control">
+      <option value="">All Statuses</option>
+      {% for s in STATUSES %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-item">
+    <label class="form-label" for="category">Category</label>
+    <select id="category" name="category" class="form-control">
+      <option value="">All Categories</option>
+      {% for cat in CATEGORIES %}
+        <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-item-sm">
+    <label class="form-label" for="priority">Priority</label>
+    <select id="priority" name="priority" class="form-control">
+      <option value="">All</option>
+      {% for pr in PRIORITIES %}
+        <option value="{{ pr }}" {% if priority_filter == pr %}selected{% endif %}>{{ pr }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-item-sm">
+    <label class="form-label" for="date">Date</label>
+    <input type="date" id="date" name="date" class="form-control" value="{{ date_filter }}">
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-body" style="padding: 0;">
+    {% if complaints %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Citizen</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Submitted Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in complaints %}
+              <tr>
+                <td><strong>{{ c.complaint_id }}</strong></td>
+                <td>{{ c.title }}</td>
+                <td>{{ c.category }}</td>
+                <td>{{ c.location }}</td>
+                <td>
+                  <div>{{ c.citizen_name }}</div>
+                  <small style="color: var(--text-muted);">{{ c.citizen_phone }}</small>
+                </td>
+                <td>
+                  {% if c.priority == 'Low' %}
+                    <span class="badge badge-priority-low">Low</span>
+                  {% elif c.priority == 'Medium' %}
+                    <span class="badge badge-priority-medium">Medium</span>
+                  {% elif c.priority == 'High' %}
+                    <span class="badge badge-priority-high">High</span>
+                  {% elif c.priority == 'Urgent' %}
+                    <span class="badge badge-priority-urgent">Urgent</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.status == 'Submitted' %}
+                    <span class="badge badge-submitted">Submitted</span>
+                  {% elif c.status == 'Verified' %}
+                    <span class="badge badge-verified">Verified</span>
+                  {% elif c.status == 'In Progress' %}
+                    <span class="badge badge-in-progress">In Progress</span>
+                  {% elif c.status == 'Resolved' %}
+                    <span class="badge badge-resolved">Resolved</span>
+                  {% elif c.status == 'Rejected' %}
+                    <span class="badge badge-rejected">Rejected</span>
+                  {% endif %}
+                </td>
+                <td>{{ c.created_at.strftime('%d-%b-%Y') if c.created_at else 'N/A' }}</td>
+                <td>
+                  <a href="{{ url_for('complaint_details', complaint_id=c.complaint_id) }}" class="btn btn-primary btn-sm">Manage</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="border: none;">
+        <h3 class="empty-state-title">No complaints found</h3>
+        <p>No complaints match the selected filter criteria.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

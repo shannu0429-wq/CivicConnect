@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Registered Citizens – Administrator Console{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Registered Citizens</h1>
+    <p class="page-subtitle">Directory of community members registered on CivicConnect</p>
+  </div>
+  <div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Dashboard</a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('admin_citizens') }}" class="filter-bar">
+  <div class="filter-item" style="flex: 1 1 300px;">
+    <label class="form-label" for="search">Search Citizens</label>
+    <input type="text" id="search" name="search" class="form-control" placeholder="Search by name, email, or phone number..." value="{{ search }}">
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a href="{{ url_for('admin_citizens') }}" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-body" style="padding: 0;">
+    {% if citizens %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Citizen ID</th>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Phone Number</th>
+              <th>Joined Date</th>
+              <th style="text-align: center;">Total Complaints</th>
+              <th style="text-align: center;">Resolved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for citizen in citizens %}
+              <tr>
+                <td><strong>#{{ citizen.id }}</strong></td>
+                <td><strong>{{ citizen.name }}</strong></td>
+                <td>{{ citizen.email }}</td>
+                <td>{{ citizen.phone }}</td>
+                <td>{{ citizen.created_at.strftime('%d-%b-%Y') if citizen.created_at else 'N/A' }}</td>
+                <td style="text-align: center;">
+                  <span class="badge badge-submitted">{{ citizen.total_complaints or 0 }}</span>
+                </td>
+                <td style="text-align: center;">
+                  <span class="badge badge-resolved">{{ citizen.resolved_complaints or 0 }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="border: none;">
+        <h3 class="empty-state-title">No citizens found</h3>
+        <p>No registered citizen accounts match your search terms.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

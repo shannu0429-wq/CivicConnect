@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}About CivicConnect – Community Service Project{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">About CivicConnect</h1>
+    <p class="page-subtitle">CivicConnect – Public Problem Tracking System | Community Service Project (CSP)</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Project Overview & Background</h2>
+  </div>
+  <div class="card-body">
+    <p style="margin-bottom: 1rem;">
+      <strong>CivicConnect</strong> is developed as a B.Tech Community Service Project (CSP) aimed at bridging the communication gap between citizens and local governance administrators. Across villages, semi-urban towns, and municipal communities, residents routinely encounter daily civic problems that disrupt community health, transportation, and safety.
+    </p>
+    <p style="margin-bottom: 1rem;">
+      Conventional grievance reporting often relies on manual petitions, fragmented contact numbers, or unregistered verbal complaints. Under those methods, citizens have no mechanism to verify whether a complaint was received, who is handling it, or what progress has occurred. CivicConnect addresses this issue by providing a structured, centralized, and accountable digital tracking platform.
+    </p>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Problem Statement</h2>
+    </div>
+    <div class="card-body">
+      <p style="margin-bottom: 0.75rem;">
+        Citizens encounter frequent infrastructure and sanitation failures:
+      </p>
+      <ul style="padding-left: 1.5rem; margin-bottom: 1rem; color: var(--text-main);">
+        <li style="margin-bottom: 0.35rem;">Damaged roads, potholes, and broken pavements creating transport hazards.</li>
+        <li style="margin-bottom: 0.35rem;">Garbage dumping, unattended waste, and overflowing dumpsters posing health risks.</li>
+        <li style="margin-bottom: 0.35rem;">Blocked storm drains and stagnant wastewater causing flooding and disease vectors.</li>
+        <li style="margin-bottom: 0.35rem;">Broken streetlights that diminish evening pedestrian safety and vehicular navigation.</li>
+        <li style="margin-bottom: 0.35rem;">Irregular water distribution, pipe leaks, and contaminated supply lines.</li>
+      </ul>
+      <p>
+        The core impediment has been the absence of an accessible, non-bureaucratic medium where citizens can log proof (photographs and precise landmarks) and monitor resolution milestones with verifiable timestamps.
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Core Objectives</h2>
+    </div>
+    <div class="card-body">
+      <div style="margin-bottom: 1rem;">
+        <h4 style="color: var(--primary-color); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem;">1. Citizen Empowerment</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Provide every citizen a direct tool to register local problems with visual proof.</p>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <h4 style="color: var(--primary-color); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem;">2. Operational Transparency</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Log all administrator verification steps, status updates, and remarks into an immutable audit trail.</p>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <h4 style="color: var(--primary-color); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem;">3. Data-Driven Prioritization</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Enable municipal and community leaders to prioritize urgent complaints systematically.</p>
+      </div>
+
+      <div>
+        <h4 style="color: var(--primary-color); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem;">4. Community Health & Safety</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Accelerate the resolution of sanitation and public infrastructure failures in local neighborhoods.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Technical Architecture & Governance Roles</h2>
+  </div>
+  <div class="card-body">
+    <p style="margin-bottom: 1rem;">
+      CivicConnect is built strictly using core web technologies without heavy runtime abstractions to maximize performance, security, and portability:
+    </p>
+    <div class="features-grid" style="margin-bottom: 0;">
+      <div class="feature-card">
+        <h3 class="feature-title">Frontend Engineering</h3>
+        <p class="feature-text">Crafted with semantic HTML5, clean custom CSS3 variables, and vanilla JavaScript. No bulky frameworks or dependencies.</p>
+      </div>
+      <div class="feature-card">
+        <h3 class="feature-title">Backend Architecture</h3>
+        <p class="feature-text">Python and Flask powering secure session handling, role-based route guards, and CSRF protection.</p>
+      </div>
+      <div class="feature-card">
+        <h3 class="feature-title">Relational Database</h3>
+        <p class="feature-text">MySQL relational database enforcing referential integrity, parameterized SQL statements, and historical tracking.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

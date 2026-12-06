@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard – CivicConnect{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Administrator Dashboard</h1>
+    <p class="page-subtitle">Civic grievance management console and real-time community statistics</p>
+  </div>
+  <div style="display: flex; gap: 0.5rem;">
+    <a href="{{ url_for('manage_complaints') }}" class="btn btn-primary">Manage Complaints</a>
+    <a href="{{ url_for('admin_citizens') }}" class="btn btn-outline">View Citizens</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Complaints</span>
+    <span class="stat-value">{{ stats.total }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">New / Submitted</span>
+    <span class="stat-value text-blue">{{ stats.submitted }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Verified</span>
+    <span class="stat-value text-blue">{{ stats.verified }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">In Progress</span>
+    <span class="stat-value text-amber">{{ stats.in_progress }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Resolved</span>
+    <span class="stat-value text-green">{{ stats.resolved }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Rejected</span>
+    <span class="stat-value" style="color: var(--danger-color);">{{ stats.rejected }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Registered Citizens</span>
+    <span class="stat-value">{{ stats.citizens }}</span>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Community Complaints</h2>
+        <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline btn-sm">View All Complaints</a>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        {% if recent_complaints %}
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Citizen</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in recent_complaints %}
+                  <tr>
+                    <td><strong>{{ c.complaint_id }}</strong></td>
+                    <td>{{ c.title }}</td>
+                    <td>{{ c.category }}</td>
+                    <td>{{ c.citizen_name }}</td>
+                    <td>
+                      {% if c.priority == 'Low' %}
+                        <span class="badge badge-priority-low">Low</span>
+                      {% elif c.priority == 'Medium' %}
+                        <span class="badge badge-priority-medium">Medium</span>
+                      {% elif c.priority == 'High' %}
+                        <span class="badge badge-priority-high">High</span>
+                      {% elif c.priority == 'Urgent' %}
+                        <span class="badge badge-priority-urgent">Urgent</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.status == 'Submitted' %}
+                        <span class="badge badge-submitted">Submitted</span>
+                      {% elif c.status == 'Verified' %}
+                        <span class="badge badge-verified">Verified</span>
+                      {% elif c.status == 'In Progress' %}
+                        <span class="badge badge-in-progress">In Progress</span>
+                      {% elif c.status == 'Resolved' %}
+                        <span class="badge badge-resolved">Resolved</span>
+                      {% elif c.status == 'Rejected' %}
+                        <span class="badge badge-rejected">Rejected</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <a href="{{ url_for('complaint_details', complaint_id=c.complaint_id) }}" class="btn btn-outline btn-sm">Review</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state" style="border: none;">
+            <h3 class="empty-state-title">No complaints submitted yet</h3>
+            <p>The system is clean. No active issues reported.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Complaints by Category</h2>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        {% if category_stats %}
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th style="text-align: right;">Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cs in category_stats %}
+                  <tr>
+                    <td>{{ cs.category }}</td>
+                    <td style="text-align: right;"><strong>{{ cs.count }}</strong></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">
+            No category distribution data available.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Administrative Actions</h2>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <a href="{{ url_for('manage_complaints', status='Submitted') }}" class="btn btn-outline btn-block" style="text-align: left; justify-content: space-between;">
+            <span>Review New Submissions</span>
+            <span class="badge badge-submitted">{{ stats.submitted }}</span>
+          </a>
+          <a href="{{ url_for('manage_complaints', status='In Progress') }}" class="btn btn-outline btn-block" style="text-align: left; justify-content: space-between;">
+            <span>Monitor In-Progress Works</span>
+            <span class="badge badge-in-progress">{{ stats.in_progress }}</span>
+          </a>
+          <a href="{{ url_for('admin_citizens') }}" class="btn btn-outline btn-block" style="text-align: left; justify-content: space-between;">
+            <span>Registered Citizens Directory</span>
+            <span class="badge badge-verified">{{ stats.citizens }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
