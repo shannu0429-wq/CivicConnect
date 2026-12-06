@@ -136,6 +136,7 @@ def health():
             'engine': get_db_engine()
         }), 200
     except Exception as exc:
+        logger.exception("Health check failed")
         return jsonify({
             'status': 'unhealthy',
             'database': 'disconnected',

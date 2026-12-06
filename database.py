@@ -45,15 +45,30 @@ def _get_pg_pool():
             if _pg_pool is None:
                 from psycopg.rows import dict_row
                 from psycopg_pool import ConnectionPool
-                pool_size = max(Config.DB_POOL_SIZE, 2)
+                pool_size = max(Config.DB_POOL_SIZE, 3)
                 _pg_pool = ConnectionPool(
                     conninfo=Config.DATABASE_URL,
-                    min_size=1,
+                    min_size=0,
                     max_size=pool_size,
+                    max_idle=30,
+                    max_lifetime=300,
                     timeout=10,
+                    reconnect_timeout=15,
+                    check=ConnectionPool.check_connection,
                     kwargs={'row_factory': dict_row, 'connect_timeout': 10},
                 )
     return _pg_pool
+
+
+def _reset_pg_pool():
+    global _pg_pool
+    with _pool_lock:
+        if _pg_pool is not None:
+            try:
+                _pg_pool.close()
+            except Exception:
+                pass
+            _pg_pool = None
 
 
 def get_db_connection():
@@ -84,14 +99,46 @@ def get_db_connection():
 def _managed_connection():
     engine = get_db_engine()
     if engine == 'postgres':
-        with _get_pg_pool().connection() as conn:
-            yield conn, 'postgres'
-    else:
-        conn = get_db_connection()
+        import psycopg
+        pool_ctx = None
+        conn = None
         try:
-            yield conn, 'mysql'
+            pool_ctx = _get_pg_pool().connection()
+            conn = pool_ctx.__enter__()
+            if conn.closed:
+                pool_ctx.__exit__(None, None, None)
+                pool_ctx = None
+                raise psycopg.OperationalError("Pooled connection was closed")
+        except Exception:
+            if pool_ctx is not None:
+                try:
+                    pool_ctx.__exit__(None, None, None)
+                except Exception:
+                    pass
+                pool_ctx = None
+            _reset_pg_pool()
+            conn = get_db_connection()
+            try:
+                yield conn, 'postgres'
+            finally:
+                conn.close()
+            return
+
+        exc_info = (None, None, None)
+        try:
+            yield conn, 'postgres'
+        except BaseException as exc:
+            exc_info = (type(exc), exc, exc.__traceback__)
+            raise
         finally:
-            conn.close()
+            pool_ctx.__exit__(*exc_info)
+        return
+
+    conn = get_db_connection()
+    try:
+        yield conn, 'mysql'
+    finally:
+        conn.close()
 
 
 def query_db(query, args=(), one=False):
