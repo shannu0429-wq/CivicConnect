@@ -45,6 +45,12 @@
             <li><a href="{{ url_for('admin_login') }}" class="nav-link {% if request.endpoint == 'admin_login' %}active{% endif %}">Admin Portal</a></li>
             <li><a href="{{ url_for('submit_complaint') }}" class="nav-link nav-btn-green">Report Problem</a></li>
           {% endif %}
+          <li class="nav-lang-item">
+            <div class="lang-switcher" role="group" aria-label="Language Switcher">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+            </div>
+          </li>
         </ul>
       </nav>
     </div>
@@ -107,6 +113,7 @@
   </footer>
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/translate.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
